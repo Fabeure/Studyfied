@@ -7,8 +7,8 @@ import { CircularProgress } from "@mui/material";
 import { FlashcardItem, FlashcardModel } from "../../models/flashcardModel";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 
-const generateFlashCardsEndpoint = `${process.env.VITE_BACKEND_API}/api/FlashCards/generateFlashCard`;
-const saveFlashCardsEndpoint = `${process.env.VITE_BACKEND_API}/api/FlashCards/persistFlashCard`;
+const generateFlashCardsEndpoint = `${process.env.VITE_BACKEND_API}/api/v1/flashcards/generate`;
+const saveFlashCardsEndpoint = `${process.env.VITE_BACKEND_API}/api/v1/flashcards`;
 
 function FlashCardInputForm(existingFlashCard: FlashcardModel) {
   const [topic, setTopic] = useState("");
@@ -40,12 +40,14 @@ function FlashCardInputForm(existingFlashCard: FlashcardModel) {
 
   const getFlashCards = async () => {
     const params = {
-      topic: encodeURIComponent(topic || "the roman empire"),
+      topic: topic || "the roman empire",
       numberOfFlashCards: numberOfCards || 5,
-      token: user.accessToken,
     };
     axios
-      .post(generateFlashCardsEndpoint, {}, { params })
+      .post(generateFlashCardsEndpoint, {}, {
+        params,
+        headers: { Authorization: `Bearer ${user.accessToken}` },
+      })
       .then((res) => {
         setFlashcardsItems(res.data.resultItem.items as Array<FlashcardItem>);
         let flashcardstest: Array<FlashcardItem> = [];
@@ -57,7 +59,7 @@ function FlashCardInputForm(existingFlashCard: FlashcardModel) {
       })
       .catch((err) => {
         console.log(err);
-        alert(" error generating flash cards | check console");
+        alert(err.response?.data?.userMessage ?? " error generating flash cards | check console");
       })
       .finally(() => {
         setLoading(false);
@@ -74,9 +76,10 @@ function FlashCardInputForm(existingFlashCard: FlashcardModel) {
       userId: user?.userId || "NA",
       items: flashcardsItems,
     };
-    const params = { token: user.accessToken };
     axios
-      .post(saveFlashCardsEndpoint, flashCardToSave, { params })
+      .post(saveFlashCardsEndpoint, flashCardToSave, {
+        headers: { Authorization: `Bearer ${user.accessToken}` },
+      })
       .then((res) => {
         if (res.data.isSuccess) {
           setHasSaved(true);
@@ -85,7 +88,7 @@ function FlashCardInputForm(existingFlashCard: FlashcardModel) {
       })
       .catch((err) => {
         console.log(err);
-        alert("error saving flash cards | check console");
+        alert(err.response?.data?.userMessage ?? "error saving flash cards | check console");
       })
       .finally(() => {
         setLoadSave(false);

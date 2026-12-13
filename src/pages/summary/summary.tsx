@@ -10,7 +10,7 @@ import HowItWorks from "../../components/HowItWorks/HowItWorks";
 import summaries from "../../assets/demo/summary.png";
 function Summary() {
   const summaryEndpoint =
-    process.env.VITE_BACKEND_API + "/api/Resumes/getResume";
+    process.env.VITE_BACKEND_API + "/api/v1/resumes/generate";
   const [resume, setResume] = useState<[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -71,7 +71,7 @@ function Summary() {
       Promise.all(promises)
         .then((base64Array) => {
           const newencodedFiles = base64Array.map((file) => {
-            return file.substring(22); // to remove the header "data:application/pdf;base64," from the base64 string
+            return file.split(",")[1]; // drop the "data:<mime>;base64," header
           });
           setBase64Files(newencodedFiles);
         })
@@ -98,15 +98,19 @@ function Summary() {
       return;
     }
     try {
-      const params = { token: user.accessToken };
       const response = await axios.post(summaryEndpoint, base64Files, {
-        params,
+        headers: { Authorization: `Bearer ${user.accessToken}` },
       });
       setLoading(false);
       const data = response.data;
       setResume(data.resultItem.resumeContents);
     } catch (error) {
       console.error("Error:", error);
+      setLoading(false);
+      alert(
+        (axios.isAxiosError(error) && error.response?.data?.userMessage) ||
+          "Error generating the summary"
+      );
     }
   };
   const formatText = (text: any) => {

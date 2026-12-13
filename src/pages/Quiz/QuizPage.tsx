@@ -43,7 +43,7 @@ const genButtonSx: SxProps<Theme> = {
   color: "white",
 };
 
-const quizEndpoint = `${process.env.VITE_BACKEND_API}/api/Quiz/getQuiz`;
+const quizEndpoint = `${process.env.VITE_BACKEND_API}/api/v1/quizzes/generate`;
 
 export default function QuizPage() {
   const [quizTopic, setQuizTopic] = useState<string>("");
@@ -95,13 +95,15 @@ export default function QuizPage() {
 
   const fetchQuiz = () => {
     const params = {
-      topic: encodeURIComponent(quizTopic || "the roman empire"),
+      topic: quizTopic || "the roman empire",
       difficulty: quizDifficulty,
       numberOfQuestion: quizLength,
-      token: user.accessToken,
     };
     axios
-      .post(quizEndpoint, {}, { params })
+      .post(quizEndpoint, {}, {
+        params,
+        headers: { Authorization: `Bearer ${user.accessToken}` },
+      })
       .then((response) => {
         if (response.data.isSuccess) {
           const { resultItem } = response.data;
@@ -112,7 +114,7 @@ export default function QuizPage() {
         }
       })
       .catch((err) => {
-        alert("An error occured");
+        alert(err.response?.data?.userMessage ?? "An error occured");
         console.error(err);
       })
       .finally(() => {

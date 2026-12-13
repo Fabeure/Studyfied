@@ -9,7 +9,7 @@ interface Message {
   text: string;
 }
 
-const chatBotApiEndpoint = `${process.env.VITE_BACKEND_API}/api/ChatBot/generateResponse`;
+const chatBotApiEndpoint = `${process.env.VITE_BACKEND_API}/api/v1/chatbot/replies`;
 
 const generatePromptFromtMessages = (messages: Message[]) => {
   let prompt = "";
@@ -52,17 +52,13 @@ const TextToSpeech = () => {
     ];
     setConversation(newConversation);
     const conversationToSend = generatePromptFromtMessages(newConversation);
-    const params = {
-      conversation: encodeURIComponent(conversationToSend),
-      token: user.accessToken,
-    };
-
     axios
-      .get(chatBotApiEndpoint, { params })
-      .then(async (res) => {
-        const audioUrl = await generateSpeech(res.data.resultItem);
-        setAudioUrl(audioUrl);
-        setIsPlaying(true);
+      .post(
+        chatBotApiEndpoint,
+        { conversation: conversationToSend },
+        { headers: { Authorization: `Bearer ${user.accessToken}` } }
+      )
+      .then((res) => {
         setConversation((prev) => [
           ...prev,
           {
@@ -70,7 +66,13 @@ const TextToSpeech = () => {
             text: res.data.resultItem,
           },
         ]);
-        console.log("reply has been set", res.data.resultItem);
+        // Speech is optional: show the reply even if the TTS service is down.
+        generateSpeech(res.data.resultItem)
+          .then((audioUrl) => {
+            setAudioUrl(audioUrl);
+            setIsPlaying(true);
+          })
+          .catch(() => {});
       })
       .catch((err) => {
         console.log(err);

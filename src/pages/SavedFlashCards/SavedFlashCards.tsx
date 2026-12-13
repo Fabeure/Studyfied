@@ -5,7 +5,7 @@ import axios from "axios";
 import { FlashcardModel } from "../../models/flashcardModel";
 import useAuth from "../../hooks/useAuth";
 
-const getSavedFlashCardsEndpoint = `${process.env.VITE_BACKEND_API}/api/FlashCards/getFlashCardsByUserId`;
+const getSavedFlashCardsEndpoint = `${process.env.VITE_BACKEND_API}/api/v1/flashcards`;
 
 function SavedFlashCards() {
   const { user } = useAuth();
@@ -15,13 +15,8 @@ function SavedFlashCards() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const params = {
-          userId: encodeURIComponent(user?.userId),
-          token: user.accessToken,
-        };
-
         const response = await axios.get(getSavedFlashCardsEndpoint, {
-          params,
+          headers: { Authorization: `Bearer ${user.accessToken}` },
         });
         console.log(response.data);
         const fetchedSets = response.data.resultItem as FlashcardModel[]; // Cast to FlashcardModel[] for type safety

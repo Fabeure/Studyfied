@@ -22,7 +22,7 @@ export const setsFromData: SetType[] = [
       "Create interactive study aids from any content to enhance learning and retention.",
 
     icon: "flashCards",
-    link: `${process.env.VITE_BACKEND_API}/api/FlashCards/getFlashCard`,
+    link: `${process.env.VITE_BACKEND_API}/api/v1/flashcards/generate`,
   },
   {
     id: "3",
