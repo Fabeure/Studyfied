@@ -92,10 +92,11 @@ function LoginForm({ onRegister }: LoginFormProps) {
       .post(loginEndpoint, loginData)
       .then((res) => {
         const accessToken = res.data?.accessToken;
+        const refreshToken = res.data?.refreshToken;
         const email = res.data?.email;
         const userId = res.data?.userId;
         const name = res.data?.name;
-        setUser({ accessToken, email, userId, name });
+        setUser({ accessToken, refreshToken, email, userId, name });
         navigate("welcome");
       })
       .catch((err) => {

@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
 function NavBar() {
-  const { user } = useAuth();
+  const { user, handleLogout: authLogout } = useAuth();
   // const [showLoginPopup, setShowLoginPopup] = useState(false);
   const { promptLogin, setPromptLogin } = useAuth();
 
@@ -39,8 +39,8 @@ const handleStudyFluxClick=()=>{
   navigate("welcome");
 }
 const handleLogout=()=>{
-  localStorage.removeItem("user");
-  window.location.reload();
+  authLogout();
+  navigate("");
 }
 
   return (
